@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mensalidade Inimigos da Bola FC</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#0d47a1;color:#fff}
+header{text-align:center;padding:20px;font-size:20px;font-weight:bold}
+.container{padding:15px}
+input,button{padding:10px;margin:5px 0;width:100%;border-radius:8px;border:none}
+button{background:#1976d2;color:#fff;font-weight:bold}
+.player{background:#fff;color:#000;padding:10px;margin:5px 0;border-radius:8px}
+.inadimplente{background:#ffcccc!important}
+.summary{background:#1565c0;padding:10px;border-radius:8px;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<header>Mensalidade Inimigos da Bola FC</header>
+
+<div class="container" id="app">
+  <input type="number" id="valor" placeholder="Valor da mensalidade">
+  <input type="text" id="nome" placeholder="Nome do jogador">
+  <button onclick="add()">Adicionar Jogador</button>
+
+  <div id="lista"></div>
+
+  <div class="summary">
+    <p>Pagos: <span id="p">0</span></p>
+    <p>Pendentes: <span id="d">0</span></p>
+    <p>Total: R$ <span id="t">0</span></p>
+  </div>
+
+  <button onclick="reset()">Encerrar Mês</button>
+</div>
+
+<script>
+let jogadores = JSON.parse(localStorage.getItem('j')) || []
+let valor = localStorage.getItem('v') || 0
+document.getElementById('valor').value = valor
+
+function add(){
+  let n = nome.value
+  if(!n) return
+  jogadores.push({n:n,p:false})
+  save()
+  nome.value=''
+  render()
+}
+
+function pay(i){
+  jogadores[i].p=true
+  save()
+  render()
+}
+
+function save(){
+  valor=document.getElementById('valor').value
+  localStorage.setItem('v',valor)
+  localStorage.setItem('j',JSON.stringify(jogadores))
+}
+
+function reset(){
+  if(confirm('Encerrar mês?')){
+    localStorage.clear()
+    jogadores=[]
+    render()
+  }
+}
+
+function render(){
+  lista.innerHTML=''
+  let p=0,d=0,t=0
+  let day=new Date().getDate()
+
+  jogadores.forEach((j,i)=>{
+    let div=document.createElement('div')
+    div.className='player'
+    if(!j.p && day>20) div.classList.add('inadimplente')
+    div.innerHTML=j.n+(j.p?' ✔️':` <button onclick="pay(${i})">Pagar</button>`)
+    lista.appendChild(div)
+    if(j.p){p++;t+=Number(valor)}else d++
+  })
+
+  document.getElementById('p').innerText=p
+  document.getElementById('d').innerText=d
+  document.getElementById('t').innerText=t.toFixed(2)
+}
+
+render()
+</script>
+
+</body>
+  </html>
